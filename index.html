@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emotional Baggage</title>
+<meta name="claude:search" content="Emotional Baggage is a short comedy puzzle game. You work the night X-ray at a small airport with a sniffer dog called Janet, and every suitcase is full of its owner's actual feelings. Bags must be under 7 kg. Things get lighter when you ask about them, or you can take them away. Pixel art, for mouse or touch.">
+<meta name="description" content="You work the night X-ray at a small airport. The limit is 7 kg, and everybody's bags are full of feelings.">
+<meta property="og:title" content="Emotional Baggage">
+<meta property="og:description" content="You work the night X-ray at a small airport. The limit is 7 kg, and everybody's bags are full of feelings.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dills122.github.io/emotional-baggage/">
+<meta property="og:image" content="https://dills122.github.io/emotional-baggage/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="src/assets/icon.png">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main>
+  <section id="scene"><canvas id="air" role="img" aria-label="Airport security at night. Janet, a beagle in an orange vest, sits on the counter"></canvas></section>
+  <section id="desk">
+    <div id="mon"><div class="glass"><canvas id="xr" width="240" height="130"></canvas><div id="spots"></div><div id="osd"></div></div><span class="lamp"></span></div>
+    <div id="panel"></div>
+  </section>
+</main>
+<div id="shield" hidden></div>
+<div id="bal" hidden role="status" aria-live="polite"></div>
+<div id="board" hidden></div>
+<div id="card" hidden></div>
+<button id="mute">Sound on</button>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
