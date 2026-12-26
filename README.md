@@ -23,7 +23,7 @@ Nothing you do can lose you the game. If you break a rule, you get a pink slip, 
 
 ## Play
 
-**[Play online](https://dills122.github.io/emotional-baggage/)**, nothing to install. Play a shift in one go, because it doesn't save partway through. It does remember how many nights you've worked. All you need is a mouse or a finger. Turn the sound on if you can.
+**[Play online](https://dills122.github.io/emotional-baggage/)**, nothing to install. If you leave partway through, you can pick up again at the same passenger. It also remembers how many nights you've worked. All you need is a mouse or a finger. Turn the sound on if you can.
 
 To run it yourself, you need [Node.js](https://nodejs.org) 20.11 or newer.
 
@@ -42,13 +42,13 @@ Plain JavaScript modules, with no game engine, no framework and no build step wh
 
 | Where | What |
 | --- | --- |
-| `src/shift.js` | The passengers, in order |
+| `src/shift.js` | The passengers, in order, and the title |
 | `src/bag.js` | The suitcase puzzle |
 | `src/memo.js` | Linda's memos, gray trays, pink slips and random checks |
 | `src/ending.js` | The last bag and both endings |
 | `src/people.js` | Draws the passengers and Janet |
 | `src/things.js` | Draws everything in the bags |
-| `src/core.js` | The airport, the talking and the departure board |
+| `src/core.js` | The airport, the talking, the departure board and petting the dog |
 | `src/audio.js` | The synth, songs and sound effects |
 | `tools/build.mjs` | The dev server and the bundler |
 

@@ -1,6 +1,6 @@
 // One suitcase. Ask about a thing and it changes weight. Take a thing and it's yours now.
 import { $, h, S, EB, sleep, stage, say, panel, spots, osd, blank, draw, hot, idle, roll, spot, phone } from './core.js'; import { size } from './things.js'; import { sfx } from './audio.js'; import { judge } from './memo.js';
-const dog = stage.dog, NOSE = { yawn: 'Janet yawns. It’s just a thing.', wag: 'Janet wags. Worth asking about.', stare: 'Janet won’t stop staring. Might take two goes.', growl: 'Janet growls. Careful with that one.', sad: 'Janet puts her chin on it.', ok: 'Janet wags. That one’s all right now.' };
+const dog = stage.dog, NOSE = { yawn: 'Janet yawns. It’s just a thing.', wag: 'Janet wags. Worth asking about.', stare: 'Janet won’t stop staring. Might take two tries.', growl: 'Janet growls. Careful with that one.', sad: 'Janet puts her chin on it.', ok: 'Janet wags. That one’s all right now.' };
 export const kg = v => (Math.round(v * 10) / 10).toFixed(1);
 /** items: { id, art, name, w, x, y, nose, s, asks: [{ say, w, name, nose, run }], ml } */
 export async function bag(who, { items, mins, limit = 7, title = '', go = 'Let them through', take = 'Take it away', taken = 'You took', lost, noTake = {}, tray }) {
