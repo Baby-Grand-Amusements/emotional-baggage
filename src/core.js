@@ -46,7 +46,7 @@ function cabin(f) {
   for (let i = phone() ? 22 : W * .12; i < W; i += 74) { const oval = (a, b, q) => { g.beginPath(); g.ellipse(i, 38, a, b, 0, 0, 7); g.fillStyle = q; g.fill(); }; oval(24, 29, '#c9b08a'); g.save(); g.beginPath(); g.ellipse(i, 38, 20, 25, 0, 0, 7); g.clip(); ['#6a8ccc', '#a8a0cc', '#f0a8a0', '#ffc890', '#ffe0a0'].forEach((q, k) => r(q, i - 22, 12 + k * 11, 44, 12)); g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(W * .5, 46, 9, 0, 7); g.fill(); for (let k = 0; k < 5; k++) { const X = ((k * 97 - n * .8) % (W + 80) + W + 80) % (W + 80) - 40, Y = 48 + k * 5 % 14; g.fillStyle = k % 2 ? '#ffffff' : '#ffe6d8'; g.beginPath(); g.ellipse(X, Y, 20, 5, 0, 0, 7); g.ellipse(X + 9, Y - 4, 10, 5, 0, 0, 7); g.fill(); } g.restore(); }
   for (const X of [dog.x - 2, dog.x - 78]) { r('#2b1822', X - 29, 48, 60, 64); r('#2f6b70', X - 27, 50, 56, 62); r('#24565a', X - 27, 94, 56, 18); r('#fff3d8', X - 17, 50, 36, 12); } g.drawImage(memo(['fly', dog.g.mood, dog.g.talk, f, n % 41 === 0].join(), () => janet({ ...dog.g, f, blink: n % 41 === 0 })), Math.round(dog.x - DW / 2), 41);
 }
-setInterval(() => { n++; if (seen !== innerWidth + 'x' + innerHeight) fit(); for (const p of stage.folk) if (p.to != null) { const d = p.to - p.x, v = 5 * Math.min(6, EB.speed); p.walk = true; if (Math.abs(d) <= v) { p.x = p.to; p.to = null; p.walk = false; p.done?.(); } else p.x += Math.sign(d) * v; } const b = stage.bag; if (b?.to != null) { const v = 5 * Math.min(6, EB.speed), d = b.to - b.x; b.go = 1; if (Math.abs(d) <= v) { b.x = b.to; b.to = null; b.go = 0; b.done?.(); } else b.x += Math.sign(d) * v; } (stage.mode === 'plane' ? cabin : gate)(n >> 2 & 1); EB.over?.(g, n); EB.draw?.(n); }, 50);
+setInterval(() => { n++; if (seen !== innerWidth + 'x' + innerHeight) fit(); for (const p of stage.folk) if (p.to != null) { const d = p.to - p.x, v = 5 * Math.min(6, EB.speed); p.walk = true; if (Math.abs(d) <= v) { p.x = p.to; p.to = null; p.walk = false; p.done?.(); } else p.x += Math.sign(d) * v; } const b = stage.bag; if (b?.to != null) { const v = 5 * Math.min(6, EB.speed), d = b.to - b.x; b.go = 1; if (Math.abs(d) <= v) { b.x = b.to; b.to = null; b.go = 0; b.done?.(); } else b.x += Math.sign(d) * v; } (stage.mode === 'plane' ? cabin : gate)(n >> 2 & 1); petals(); EB.over?.(g, n); EB.draw?.(n); }, 50);
 export const walk = (p, where) => new Promise(r => { p.spot = where; p.to = spot(where); p.done = r; });
 export async function enter(who, where = 'one', face = 'ok') { const p = { who, x: spot('in'), g: { face }, pitch: CAST[who].pitch, name: CAST[who].name }; stage.folk.push(p); await walk(p, where); return p; }
 export async function leave(...ps) { await Promise.all(ps.map(async (p, i) => { await sleep(i * 350); await walk(p, 'out'); })); stage.folk = stage.folk.filter(p => !ps.includes(p)); }
@@ -72,6 +72,21 @@ export async function say(who, ...lines) {
 }
 export const pa = async (...l) => { sfx('bong'); await sleep(700); await say('pa', ...l); };
 
+// ---- You can pet the dog. There's a vest that says you can't.
+const PETS = ['I’m working.', 'There’s a vest. It says not to.', '...Left a little.', 'Okay. Don’t tell Linda.'], MORE = ['That’s the spot.', 'Still working.', 'I’m going to call this a search.', 'You missed an ear.'];
+const note = h('div'), scene = $('#scene'), hearts = []; note.id = 'pet'; note.hidden = true; document.body.append(note); let petted = 0, before = 'ok';
+const onDog = e => { const r = air.getBoundingClientRect(); return !EB.over && Math.abs((e.clientX - r.left) / scale - dog.x) < 26 && (e.clientY - r.top) / scale > 40; };
+scene.addEventListener('pointermove', e => scene.classList.toggle('dog', onDog(e)));
+scene.addEventListener('pointerdown', e => {
+  if (!onDog(e)) return;
+  const n = S.pets = (S.pets || 0) + 1; if (petted) clearTimeout(petted); else before = dog.g.mood;
+  dog.g.mood = 'wag'; sfx('pat'); hearts.push({ x: dog.x - 12 + Math.random() * 20, y: 40 });
+  note.textContent = PETS[n - 1] || MORE[(n - 1) % MORE.length]; note.hidden = false;
+  const low = phone() || stage.folk.length > 1; note.style.right = (low ? 6 : innerWidth - (dog.x - DW / 2 - 3) * scale) + 'px'; note.style.top = (low ? H * scale - 24 : 56 * scale - 20) + 'px';
+  petted = setTimeout(() => { petted = 0; note.hidden = true; if (dog.g.mood === 'wag') dog.g.mood = before; }, 1500);
+});
+function petals() { for (const q of hearts) { q.y -= .7; g.fillStyle = '#ff5a6a'; const X = Math.round(q.x), Y = Math.round(q.y); g.fillRect(X, Y, 3, 3); g.fillRect(X + 4, Y, 3, 3); g.fillRect(X, Y + 2, 7, 2); g.fillRect(X + 1, Y + 4, 5, 1); g.fillRect(X + 2, Y + 5, 3, 1); g.fillRect(X + 3, Y + 6, 1, 1); } while (hearts[0]?.y < 14) hearts.shift(); }
+
 // ---- The desk.
 export const panel = $('#panel'), spots = $('#spots'), osd = $('#osd');
 export const idle = (t = 'Waiting for a bag...') => { panel.replaceChildren(h('p', 'idle', t)); spots.replaceChildren(); osd.textContent = ''; EB.draw = null; blank(); };
@@ -87,10 +102,12 @@ const fadeEl = h('div'); fadeEl.id = 'fade'; document.body.append(fadeEl); expor
 
 // ---- The board. Every sign in the airport is this sign.
 const AB = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:?!’-'; const board = $('#board');
-export async function flip(rows, { button, note, hot: hi = [], hold = 1500 } = {}) {
-  const N = 20; board.hidden = false; board.replaceChildren(); const cells = []; rows.forEach((r, j) => { const e = h('div', 'row' + (hi.includes(j) ? ' hot' : '')); e.setAttribute('aria-label', r); const t = r.length < N ? ' '.repeat(Math.floor((N - r.length) / 2)) + r : r; for (let i = 0; i < N; i++) { const c = h('span'); c.setAttribute('aria-hidden', 'true'); e.append(c); cells.push({ c, want: (t[i] || ' ').toUpperCase(), left: t[i] && t[i] !== ' ' ? 3 + i * .5 + j * 3 + Math.random() * 5 | 0 : 0 }); } board.append(e); });
-  let done; const over = new Promise(r => { done = r; }); let live = true; board.onclick = () => { if (live) for (const q of cells) q.left = 0; else if (!button) done(); };
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+/** Shows a sign. With an alt button, returns 1 if that was the one they pressed. */
+export async function flip(rows, { button, alt, note, hot: hi = [], hold = 1500 } = {}) {
+  const N = 20; board.hidden = false; board.replaceChildren(); const cells = []; rows.forEach((r, j) => { const e = h('div', 'row' + (hi.includes(j) ? ' hot' : '')); e.setAttribute('aria-label', r); const t = r.length < N ? ' '.repeat(Math.floor((N - r.length) / 2)) + r : r; for (let i = 0; i < N; i++) { const c = h('span'); c.setAttribute('aria-hidden', 'true'); e.append(c); cells.push({ c, want: (t[i] || ' ').toUpperCase(), left: t[i] && t[i] !== ' ' && !still.matches ? 3 + i * .5 + j * 3 + Math.random() * 5 | 0 : 0 }); } board.append(e); });
+  let done; const over = new Promise(r => { done = r; }); let live = true; board.onclick = () => { if (live) for (const q of cells) q.left = 0; else if (!button) done(0); };
   while (cells.some(q => q.left > 0)) { let k = 0; for (const q of cells) if (q.left > 0) { q.left--; k++; q.c.textContent = q.left ? AB[Math.random() * AB.length | 0] : q.want; } if (k) sfx('flap'); await sleep(45); } for (const q of cells) q.c.textContent = q.want; live = false;
-  if (note) { const p = h('p'); p.textContent = note; board.append(p); } if (button) { const b = h('button'); b.textContent = button; b.onclick = done; board.append(b); } else setTimeout(done, hold / EB.speed); await over; sfx('click'); board.hidden = true;
+  if (note) { const p = h('p'); p.textContent = note; board.append(p); } if (button) { const b = h('button'); b.textContent = button; b.onclick = () => done(0); board.append(b); if (alt) { const c = h('button', 'alt'); c.textContent = alt; c.onclick = () => done(1); board.append(c); } } else setTimeout(() => done(0), hold / EB.speed); const a = await over; sfx('click'); board.hidden = true; return a;
 }
 addEventListener('resize', fit); fit(); idle();

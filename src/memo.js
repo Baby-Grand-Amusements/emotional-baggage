@@ -6,17 +6,21 @@ const j = (...l) => say(stage.dog, ...l), cap = s => s[0].toUpperCase() + s.slic
 /** What passengers have to do at the counter. A night picks one topic, then can't make up its mind. */
 const TOPICS = {
   shoes: [
-    { memo: 'Shoes off', was: 'no shoes on', line: [['Off? Last week I got shouted at for off.', { face: 'worry' }]], act: () => { stage.shoes = 2; } },
+    { memo: 'Shoes off', was: 'no shoes on', line: [['Off? Last week I got yelled at for off.', { face: 'worry' }]], act: () => { stage.shoes = 2; } },
     { memo: 'Shoes on', was: 'both shoes on', line: [['On? I took them off in the parking lot. To save time.', { face: 'worry' }]], act: () => { stage.shoes = 0; } },
     { memo: 'One shoe', was: 'the wrong number of shoes on', line: [['One. Okay. Does it matter which one?', { face: 'wide' }]], act: () => { stage.shoes = 1; } }],
   arms: [
-    { memo: 'Arms up', was: 'both arms up', line: [['Up? Like this? How long for?', { face: 'worry' }]], act: p => { p.g.up = 1; } },
+    { memo: 'Arms up', was: 'both arms up', line: [['Up? Like this? For how long?', { face: 'worry' }]], act: p => { p.g.up = 1; } },
     { memo: 'Arms down', was: 'both arms down', line: [['Down. Got it. They were down. I’ll keep doing that.', { face: 'ok' }]], act: p => { p.g.up = 0; } },
     { memo: 'One arm up', was: 'the wrong number of arms up', line: [['I feel like I’m about to ask a question.', { face: 'worry' }]], act: p => { p.g.up = 2; } }],
   smile: [
     { memo: 'Smile', was: 'a big smile', line: [['Is this enough? I can do more teeth.', { face: 'happy' }]], act: p => { p.g.face = 'happy'; } },
     { memo: 'No smiling', was: 'no smile at all', line: [['That’s fine. I wasn’t going to.', { face: 'mad' }]], act: p => { p.g.face = 'mad'; } },
     { memo: 'Smile a little', was: 'the wrong amount of smile', line: [['Like I’ve heard a joke, but at work?', { face: 'ok' }]], act: p => { p.g.face = 'ok'; } }],
+  voice: [
+    { memo: 'Whisper', was: 'a very quiet voice', line: [['...is this quiet enough? I can go lower.', { face: 'wide' }]], act: p => { p.g.face = 'wide'; } },
+    { memo: 'Speak up', was: 'a very loud voice', line: [['LIKE THIS? AM I DOING IT? I CAN’T HEAR ANYTHING ELSE!', { face: 'happy' }]], act: p => { p.g.face = 'happy'; } },
+    { memo: 'Medium voice', was: 'the wrong amount of voice', line: [['Is this medium? I feel like I’m ordering soup.', { face: 'worry' }]], act: p => { p.g.face = 'worry'; } }],
 };
 /** What has to go in a gray tray. ids are the things in people's bags it covers. */
 const TRAYS = [
@@ -32,8 +36,8 @@ const EXTRA = {
 };
 const OWN = { doug: ['laptop', 'shirts', 'dad'], dee: ['dresses', 'tears', 'groom', 'speech'], otis: ['rock', 'rock2', 'rock3', 'juice', 'door'] }, WHO = ['doug', 'dee', 'otis'];
 const TAIL = ['It has always been this.', 'Please don’t mention the last memo.', 'This is final.', 'The last memo was a test. Everybody failed.', 'I hope that clears it up.'];
-const EXTRAS = ['The carpet is staying. Stop asking.', 'Somebody is feeding the beagle. Stop. Or tell me what she likes.', 'Lane 2 is open. Do not tell anyone Lane 2 is open.', 'The word “cozy” is banned in the break room.', 'Whoever drew a face on the scanner: he’s called Martin now.', 'If a passenger claps, do not clap back.', 'Tuesday is canceled.', 'Belts are fine. I’ve got no problem with belts.'];
-const TANNOY = ['Please keep your feelings with you at all times.', 'Unattended feelings will be removed.', 'Would the owner of a small grudge please come to Gate 12.', 'Lane 2 is now open. Lane 2 is now closed.', 'If you see something, say something nice.', 'Would whoever left a sigh at Gate 3 please come and finish it.', 'Your flight is on time. We’re as surprised as you are.', 'The line is now a circle. Please keep moving.'];
+const EXTRAS = ['The carpet is staying. Stop asking.', 'Somebody is feeding the beagle. Stop. Or tell me what she likes.', 'Lane 2 is open. Do not tell anyone Lane 2 is open.', 'The word “cozy” is banned in the break room.', 'Whoever drew a face on the scanner: he’s called Martin now.', 'If a passenger claps, do not clap back.', 'Tuesday is canceled.', 'Belts are fine. I’ve got no problem with belts.', 'The dog is not to be petted. I know who’s doing it.', 'We’re out of pink paper. Please make fewer mistakes.', 'The lost and found is lost.', 'Snow globes are weather. Treat them as weather.'];
+const TANNOY = ['Please keep your feelings with you at all times.', 'Unattended feelings will be removed.', 'Would the owner of a small grudge please come to Gate 12.', 'Lane 2 is now open. Lane 2 is now closed.', 'If you see something, say something nice.', 'Would whoever left a sigh at Gate 3 please come and finish it.', 'Your flight is on time. We’re as surprised as you are.', 'The line is now a circle. Please keep moving.', 'Would the person humming please finish the song.', 'Gate 9 has moved. It would not say why.', 'Smoking is not permitted. Sulking is permitted at Gate 6.'];
 
 let count = 1; try { count = +localStorage.getItem('eb.night') || 1; } catch {} export const nightNo = count; export const nextNight = () => { try { localStorage.setItem('eb.night', nightNo + 1); } catch {} }; if (nightNo > 1) EB.quick = 2.4;
 export function night() {
@@ -60,18 +64,18 @@ export async function judge(items, rule) { const left = items.filter(i => !i.gon
 
 // ---- Random checks. Hot, cold, and somebody's ear.
 const FINDS = {
-  doug: [['A very small spirit level', ['It’s for emergencies.', { face: 'happy' }]], ['A lawn coupon from 1994', ['They might still take it.', { face: 'worry' }]], ['Grass. Every pocket', ['That’s sample grass.', { face: 'ok' }]]],
+  doug: [['A very small level', ['It’s for emergencies.', { face: 'happy' }]], ['A lawn coupon from 1994', ['They might still take it.', { face: 'worry' }]], ['Grass. Every pocket', ['That’s sample grass.', { face: 'ok' }]]],
   dee: [['Rice, from four different weddings', ['I keep finding it. There was some in my tea.', { face: 'worry' }]], ['Half a bouquet', ['I caught it. I told everybody I didn’t.', { face: 'wide' }]], ['Eleven safety pins and a ham sandwich', ['You can’t have a wedding without both.', { face: 'happy' }]]],
   ken: [['A second Christmas sweater, under the first', ['That’s my backup.', { face: 'ok' }]], ['A list of safe things to talk about. It’s blank', ['I’ve got the whole flight.', { face: 'worry' }]], ['One bread roll', ['It’s for practice.', { face: 'ok' }]]],
   otis: [['Another rock', ['That’s my carry-on rock.', { face: 'happy' }]], ['A worm', ['He’s flying alone too.', { face: 'ok' }]], ['A note from Grandma. “Be nice to the dog”', ['I was going to anyway.', { face: 'happy' }]]],
 }, OH = { doug: ['Me? Random? I never win anything!', { face: 'happy' }], dee: ['It’s the sleeves, isn’t it. It’s always the sleeves.', { face: 'mad' }], ken: ['It’s the ticking, isn’t it.', { face: 'worry' }], otis: ['YES.', { face: 'happy' }] };
-const PLACES = [[-14, 31], [13, 33], [0, 17], [-10, 60], [10, 62], [0, 50], [-15, 70], [16, 69]], MISS = { head: ['That’s my ear.', 'That’s just my face.', 'That’s hair. It’s mine.'], body: ['That’s a rib.', 'That’s lunch.', 'That’s a button. It’s only a button.'], off: ['That’s the airport.', 'That’s nobody.', 'You’re wanding the air.'] };
+const PLACES = [[-14, 31], [13, 33], [0, 17], [-10, 60], [10, 62], [0, 50], [-15, 70], [16, 69]], MISS = { head: ['That’s my ear.', 'That’s just my face.', 'That’s hair. It’s mine.'], body: ['That’s a rib.', 'That’s lunch.', 'That’s a button. It’s only a button.'], dog: ['That’s Janet.', 'That’s the dog. She’s cleared.'], off: ['That’s the airport.', 'That’s nobody.', 'You’re wanding the air.'] };
 export async function check(p) {
   if (!night().checked.includes(p.who)) return; const first = !S.checks; S.checks = (S.checks || 0) + 1; await pa('You have been selected at random.'); await say(p, OH[p.who]); await j([first ? 'It’s completely random. One year it only picked the plant.' : 'Random again. What are the odds?', { mood: 'ok' }]);
   const [what, line] = any(FINDS[p.who]), [dx, sy] = any(PLACES), kid = CAST[p.who].kid, tx = p.x + dx, ty = 12 + Math.min(76, sy + (kid ? 13 : 0)), near = phone() ? 11 : 8, at = EB.wand = { x: p.x + 36, y: 72, tx, ty }, scene = $('#scene'); let heat = 0, last = 0, end, note = phone() ? 'Drag the wand over them. Let go where it goes wild.' : 'Wave the wand over them. Click where it goes wild.';
   panel.replaceChildren(h('div', 'what', '<b></b><small></small>'), h('div', 'meter', '<i></i>'), h('p', 'warm')); $('.what b', panel).textContent = `Random check: ${p.name}`; const small = $('.what small', panel), bar = $('.meter i', panel), warm = $('.warm', panel); small.textContent = note; const skip = h('button', 'alt', 'Skip it. Nobody’s looking'); skip.dataset.do = 'skip'; panel.append(skip);
   const move = e => { const r = air.getBoundingClientRect(); at.x = (e.clientX - r.left) / scale; at.y = (e.clientY - r.top) / scale; }, dist = () => Math.hypot(at.x - tx, at.y - ty); const done = new Promise(r => { end = r; });
-  const try_ = e => { move(e); if (dist() < near) return end(true); sfx('wrong'); const off = Math.abs(at.x - p.x) > 24 || at.y < 24; small.textContent = `${p.name}: “${any(off ? MISS.off : at.y < 58 + (kid ? 11 : 0) ? MISS.head : MISS.body)}”`; };
+  const try_ = e => { move(e); if (dist() < near) return end(true); sfx('wrong'); const off = Math.abs(at.x - p.x) > 24 || at.y < 24; small.textContent = `${p.name}: “${any(Math.abs(at.x - stage.dog.x) < 28 && at.y > 38 ? MISS.dog : off ? MISS.off : at.y < 58 + (kid ? 11 : 0) ? MISS.head : MISS.body)}”`; };
   scene.classList.add('wand'); scene.onpointermove = move; scene.onpointerdown = e => { move(e); try { scene.setPointerCapture(e.pointerId); } catch {} }; scene.onpointerup = try_; skip.onclick = () => end(false);
   EB.over = (g, n) => { const d = dist(); heat = Math.max(0, 1 - d / 58); const hot = d < near; if (n - last >= (hot ? 2 : 3 + (1 - heat) * 15)) { last = n; if (heat > .05) sfx('beep', .7 + heat * .8); } bar.style.width = heat * 100 + '%'; bar.style.background = hot ? '#d8344a' : heat > .6 ? '#f08a5a' : '#7ba4e0'; warm.textContent = hot ? 'THERE!' : heat > .75 ? 'Very warm' : heat > .5 ? 'Warm' : heat > .25 ? 'Cool' : 'Cold'; const X = Math.round(at.x), Y = Math.round(at.y), r = (q, ...a) => { g.fillStyle = q; g.fillRect(...a); }; r('#2b1822', X - 3, Y + 6, 6, 20); r('#4a3a48', X - 2, Y + 7, 4, 18); r('#2b1822', X - 7, Y - 7, 14, 14); r(hot && n % 4 < 2 ? '#ffffff' : hot ? '#ff3040' : heat > .6 ? '#ff9040' : '#ffd45c', X - 6, Y - 6, 12, 12); r('#2b1822', X - 4, Y - 4, 8, 8); r(hot ? '#ff8080' : '#6a5a66', X - 3, Y - 3, 6, 6); };
   const ok = await done; EB.over = null; scene.classList.remove('wand'); scene.onpointermove = scene.onpointerdown = scene.onpointerup = null;
