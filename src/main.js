@@ -1,0 +1,4 @@
+import { $, S, EB, stage, idle } from './core.js'; import { unlock, mute, muted, play } from './audio.js'; import { title, doug, dee, rush, split, ken, otis } from './shift.js'; import { yours, last } from './ending.js';
+const m = $('#mute'), label = () => { m.textContent = muted ? 'Sound off' : 'Sound on'; }; m.onclick = () => { unlock(); mute(!muted); label(); }; label(); for (const e of ['pointerdown', 'keydown']) addEventListener(e, unlock);
+const ACTS = { title, doug, dee, rush, split, ken, otis, yours, last };
+(async () => { await document.fonts.load('16px Dep'); const names = Object.keys(ACTS), i = Math.max(0, names.indexOf(new URLSearchParams(location.search).get('at'))); idle(); if (i) play('lounge'); if (names[i] === 'last') S.end = 'fly'; for (const n of names.slice(i)) { EB.act = n; await ACTS[n](); S.start ||= Date.now(); } })();
