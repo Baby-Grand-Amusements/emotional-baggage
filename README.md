@@ -6,7 +6,7 @@
 
 <p align="center">You work the night X-ray at a small airport.<br>The limit is seven kilos, and it's never clothes.</p>
 
-<p align="center"><a href="https://dills122.github.io/emotional-baggage/"><b>Play it in your browser</b></a></p>
+<p align="center"><a href="https://baby-grand-amusements.github.io/emotional-baggage/"><b>Play it in your browser</b></a></p>
 
 A short comedy puzzle game about airport security. You can ask people about what they're carrying, which takes a minute and usually makes it lighter. Or you can take it off them, which is free, but it has to go somewhere. Janet helps. Janet is a beagle.
 
@@ -23,7 +23,7 @@ Nothing you do can lose you the game. If you break a rule, you get a pink slip, 
 
 ## Play
 
-**[Play online](https://dills122.github.io/emotional-baggage/)**, nothing to install. If you leave partway through, you can pick up again at the same passenger. It also remembers how many nights you've worked. All you need is a mouse or a finger. Turn the sound on if you can.
+**[Play online](https://baby-grand-amusements.github.io/emotional-baggage/)**, nothing to install. If you leave partway through, you can pick up again at the same passenger. It also remembers how many nights you've worked. All you need is a mouse or a finger. Turn the sound on if you can.
 
 To run it yourself, you need [Node.js](https://nodejs.org) 20.11 or newer.
 
